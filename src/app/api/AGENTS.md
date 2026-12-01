@@ -9,7 +9,8 @@ Gemini와 MCP의 서버 측 프록시. 브라우저에 키를 내리지 않고, 
 - Next.js Route Handler (`route.ts`). 런타임에서 `process.env.GEMINI_API_KEY`, `process.env.LLM_MODEL`을 읽는다.
 - 기본 모델 공급자는 Gemini. 다른 공급자는 어댑터를 추가할 때만 연결한다.
 - 클라이언트 번들에 들어가는 파일에서 LLM SDK를 import하지 않는다.
-- ORM과 서버 세션 스토어를 추가하지 않는다. Supabase 클라이언트는 `src/server/db`에만 두고(일회성 업로드용), secret 키를 쓰지 않는다.
+- ORM과 서버 세션 스토어를 추가하지 않는다. Supabase 클라이언트는 `src/server/db`에만 두고, secret 키를 쓰지 않는다.
+- `/api/auth/*`를 뺀 모든 핸들러는 먼저 `requireUser()`를 거친다. DB 접근은 그 사용자 세션 클라이언트로 해서 RLS가 적용되게 한다.
 
 ## Implementation Patterns
 
@@ -27,4 +28,4 @@ Gemini와 MCP의 서버 측 프록시. 브라우저에 키를 내리지 않고, 
 - Do: 키 누락 시 503과 고정 `code`를 반환한다. 스택과 env 값을 본문에 넣지 않는다.
 - Do not: 응답 헤더나 로그에 `GEMINI_API_KEY`를 찍지 않는다.
 - Do not: 같은 출처 Next 앱만 쓰는 동안 `Access-Control-Allow-Origin: *`를 추가하지 않는다.
-- Do not: MVP 범위 밖 핸들러(결제, 계정, 파일 업로드)를 선제적으로 만들지 않는다.
+- Do not: MVP 범위 밖 핸들러(결제, 파일 업로드 등)를 선제적으로 만들지 않는다. 계정은 `/api/auth/*`(가입·로그인·인증 메일 재발송·로그아웃)만 둔다.

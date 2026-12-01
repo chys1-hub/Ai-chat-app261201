@@ -61,3 +61,9 @@ export type ChatStreamEvent =
     }
   | { type: "done" }
   | { type: "error"; error: ChatError };
+
+/** 채팅방 목록 항목(GET /api/rooms) */
+export type RoomSummary = { id: string; title: string; updatedAt: number };
+
+/** 채팅방 상세(GET /api/rooms/[id]) */
+export type RoomDetail = RoomSummary & { messages: ChatMessage[] };

@@ -14,6 +14,8 @@ type Props = {
   historyTrigger?: ReactNode;
   /** 채팅에서 쓸 MCP 서버 패널을 여는 버튼(없으면 인스펙터 링크) */
   mcpTrigger?: ReactNode;
+  /** 계정 메뉴(이메일·로그아웃) */
+  account?: ReactNode;
 };
 
 export function ChatHeader({
@@ -24,6 +26,7 @@ export function ChatHeader({
   canExport = false,
   historyTrigger,
   mcpTrigger,
+  account,
 }: Props) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4">
@@ -64,6 +67,7 @@ export function ChatHeader({
           <MessageSquarePlus aria-hidden />
           새 대화
         </Button>
+        {account}
       </div>
     </header>
   );

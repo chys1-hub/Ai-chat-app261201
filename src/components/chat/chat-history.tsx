@@ -11,14 +11,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import type { StoredSession } from "@/lib/storage";
+import type { RoomSummary } from "@/lib/chat/types";
 
 type Props = {
-  sessions: StoredSession[];
+  sessions: RoomSummary[];
   activeId: string;
   disabled?: boolean;
   onSelect: (id: string) => void;
-  onExport: (session: StoredSession) => void;
+  onExport: (session: RoomSummary) => void;
   onRemove: (id: string) => void;
 };
 

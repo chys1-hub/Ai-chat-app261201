@@ -1,5 +1,6 @@
 import "server-only";
 
+import { requireUser } from "@/server/db/supabase";
 import { mapMcpError, McpApiError } from "@/server/mcp/errors";
 import { getConnection, type McpEntry } from "@/server/mcp/registry";
 
@@ -29,10 +30,12 @@ export async function handleCall<P extends { connectionId: string }>(
   run: (entry: McpEntry, params: P, signal: AbortSignal) => Promise<unknown>,
   isOk: (data: unknown) => boolean = () => true,
 ): Promise<Response> {
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
   const params = parse(await readJson(request));
   if (!params) return errorResponse(new McpApiError("BAD_REQUEST", "요청 형식이 올바르지 않습니다."));
 
-  const entry = getConnection(params.connectionId);
+  const entry = getConnection(params.connectionId, auth.user.id);
   if (!entry) {
     return errorResponse(new McpApiError("NOT_CONNECTED", "연결이 없습니다. 서버에 다시 연결하세요."));
   }

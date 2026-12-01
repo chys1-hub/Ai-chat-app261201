@@ -21,9 +21,11 @@
 
 - Gemini와 MCP 호출은 Route Handler에서만 한다. 브라우저에서 해당 엔드포인트로 직접 요청하지 않는다.
 - API 키, 토큰, MCP 시크릿은 `.env.local` 또는 서버 런타임에만 둔다. 소스와 localStorage에 넣지 않는다.
-- 앱의 기본 영속화는 localStorage: 채팅 세션 목록(최대 50)과 마지막 세션 id, MCP 서버 메타(시크릿 제외). ORM은 넣지 않는다.
-- Supabase는 localStorage 데이터의 일회성 업로드(`/api/data/upload`)에만 쓴다. 접속은 Route Handler에서 publishable 키 + 익명 로그인 세션(httpOnly 쿠키)으로 하고 RLS로 본인 행만 다룬다. secret 키는 쓰지 않는다.
-- 스키마 변경은 `supabase/migrations/`의 SQL 파일로 남긴다. 에이전트는 사용자가 요청한 경우에만 Supabase MCP로 그 파일을 적용하고, 적용 전에 SQL을 보여 준다. 사용자 데이터의 업로드·삭제는 에이전트가 실행하지 않는다(앱 버튼으로 사용자가 실행).
+- 인증: Supabase 이메일+비밀번호, 이메일 인증 필수. 익명 로그인은 쓰지 않는다. 로그인해야 채팅·인스펙터·모든 `/api/*`(단, `/api/auth/*` 제외)를 쓸 수 있다.
+- 영속화: 채팅방·메시지·MCP 서버 메타(시크릿 값 제외)는 Supabase에 사용자별로 저장한다(`chat_rooms`, `chat_messages`, `mcp_servers`, RLS로 본인 행만). localStorage는 이 기기에서 마지막으로 연 방 id와, 예전 버전 기록 읽기(가져오기용)에만 쓴다. ORM은 넣지 않는다.
+- Supabase 접속은 서버(`src/server/db`)에서만, publishable 키 + 사용자 세션(httpOnly 쿠키)으로 한다. secret 키는 쓰지 않는다. 브라우저는 Supabase를 직접 호출하지 않는다.
+- `src/proxy.ts`는 세션 쿠키 갱신과 낙관적 리다이렉트만 한다. 실제 권한 확인은 각 Route Handler(`requireUser`)와 서버 컴포넌트(`getCurrentUser`)가 한다. MCP 연결은 연 사용자만 쓸 수 있다(`ownerId`).
+- 스키마 변경은 `supabase/migrations/`의 SQL 파일로 남긴다. 에이전트는 사용자가 요청한 경우에만 Supabase MCP로 그 파일을 적용하고, 적용 전에 SQL을 보여 준다. 사용자 데이터의 가져오기·삭제는 에이전트가 실행하지 않는다(앱 버튼으로 사용자가 실행).
 - 소스 파일은 500라인 이하. 넘기 전에 분리한다.
 
 ### Do
@@ -34,7 +36,7 @@
 - UI는 shadcn/ui, Tailwind CSS 4, Lucide. 상태는 React state와 훅. 전역 스토어는 한 세션으로 부족할 때만 제안한다.
 - 화면 구조: 상단 모델/서버 관리, 본문 타임라인(유저 버블, AI 버블, MCP 결과 카드), 하단 입력. 입력의 `/`는 프롬프트 힌트 전용이다.
 - 오류 상태에는 문구와 재시도 액션을 둔다. 스트리밍은 첫 청크가 빨리 보이게 한다.
-- localStorage를 쓰는 화면에는 공용 PC에서 민감정보 저장을 주의하라는 배너를 둔다.
+- 채팅 화면에는 공용 PC에서는 사용 후 로그아웃하라는 배너를 둔다.
 - 로그는 키, 토큰, Authorization 값을 마스킹한다.
 
 ### Do not

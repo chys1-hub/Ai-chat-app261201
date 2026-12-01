@@ -8,6 +8,7 @@ import {
   toPublicError,
   type MappedError,
 } from "@/server/llm/errors";
+import { requireUser } from "@/server/db/supabase";
 import { getApiKey } from "@/server/llm/gemini";
 import { encodeEvent, SSE_HEADERS } from "@/server/sse";
 
@@ -20,6 +21,8 @@ function isAbort(err: unknown, signal: AbortSignal): boolean {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
   const apiKey = getApiKey();
   if (!apiKey) return jsonError(chatError("MISSING_API_KEY", 503));
 
@@ -27,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!body) return jsonError(chatError("BAD_REQUEST", 400));
 
   const { signal } = request;
-  const events = runChatTurn({ apiKey, body, signal });
+  const events = runChatTurn({ apiKey, userId: auth.user.id, body, signal });
 
   // 첫 Gemini 호출의 HTTP 오류는 첫 이벤트 전에 터지므로, 여기서 잡아 상태 코드와 JSON으로 응답한다.
   let first: IteratorResult<ChatStreamEvent>;

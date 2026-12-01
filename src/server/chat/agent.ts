@@ -12,6 +12,8 @@ const MAX_TOOL_ROUNDS = 5;
 
 type Options = {
   apiKey: string;
+  /** 로그인 사용자 id: 본인 MCP 연결만 쓴다. */
+  userId: string;
   body: ChatRequestBody;
   signal: AbortSignal;
 };
@@ -21,8 +23,8 @@ type Options = {
  * 모델이 도구를 부르면 실행해 결과를 돌려준 뒤 이어서 응답을 받는다.
  * 첫 Gemini 호출의 HTTP 오류는 첫 yield 전에 예외로 던져진다(호출부가 상태 코드로 응답).
  */
-export async function* runChatTurn({ apiKey, body, signal }: Options): AsyncGenerator<ChatStreamEvent> {
-  const tools = collectTools(body.mcpConnectionIds ?? []);
+export async function* runChatTurn({ apiKey, userId, body, signal }: Options): AsyncGenerator<ChatStreamEvent> {
+  const tools = collectTools(body.mcpConnectionIds ?? [], userId);
   if (tools.missing > 0) {
     console.warn(`[chat] ${tools.missing} MCP connection(s) not found; continuing without them`);
   }

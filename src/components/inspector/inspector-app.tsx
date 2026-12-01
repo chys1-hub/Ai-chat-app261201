@@ -103,11 +103,20 @@ function Inspector() {
         <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
         <p>
           <strong className="font-medium text-foreground">로컬 개발용 도구</strong> — stdio 서버는 이
-          앱 서버에서 명령을 직접 실행합니다. 신뢰할 수 있는 서버만 연결하세요. 서버 목록은 이
-          브라우저(localStorage)에 저장되고 env·헤더 값은 저장하지 않습니다. 공용 PC에서는 민감한 정보를
-          입력하지 마세요.
+          앱 서버에서 명령을 직접 실행합니다. 신뢰할 수 있는 서버만 연결하세요. 서버 목록은 내
+          계정에 저장되고 env·헤더 값은 저장하지 않습니다(새로고침하면 다시 입력). 공용 PC에서는 사용 후
+          로그아웃하세요.
         </p>
       </div>
+
+      {mcp.loadState === "error" && (
+        <div role="alert" className="flex items-center justify-between gap-2 border-b bg-destructive/10 px-4 py-2 text-xs text-destructive">
+          <span>계정의 서버 목록을 불러오지 못했습니다.</span>
+          <Button variant="outline" size="xs" onClick={mcp.reloadServers}>
+            다시 시도
+          </Button>
+        </div>
+      )}
 
       {notice && (
         <div role="status" className="flex items-center justify-between gap-2 border-b bg-emerald-500/10 px-4 py-2 text-xs">

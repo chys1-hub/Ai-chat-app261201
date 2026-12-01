@@ -27,6 +27,12 @@ export function useMcpServers() {
     serverStore.get,
     serverStore.getServerSnapshot,
   );
+  /** 계정에서 서버 목록을 불러오는 상태(loading/error 표시용) */
+  const loadState = useSyncExternalStore(
+    serverStore.subscribe,
+    serverStore.getLoadState,
+    serverStore.getServerLoadState,
+  );
   const [selectedId, setSelectedId] = useState<string | null>(() => servers[0]?.id ?? null);
   const connections = useSyncExternalStore(
     connectionStore.subscribe,
@@ -149,10 +155,13 @@ export function useMcpServers() {
     .filter((c): c is McpConnection & { connectionId: string } => c?.status === "connected" && !!c.connectionId)
     .map((c) => c.connectionId);
 
-  const selected = servers.find((s) => s.id === selectedId) ?? null;
+  // 목록을 비동기로 불러오므로, 선택이 없으면 첫 서버를 보여 준다.
+  const selected = servers.find((s) => s.id === selectedId) ?? servers[0] ?? null;
 
   return {
     servers,
+    loadState,
+    reloadServers: serverStore.reload,
     selected,
     select: setSelectedId,
     connectionOf,

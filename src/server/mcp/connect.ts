@@ -108,6 +108,7 @@ export async function listCapabilities(client: Client, fallbackName: string): Pr
 /** 연결하고 레지스트리에 등록한다. 실패하면 프로세스·세션을 정리하고 매핑된 오류를 던진다. */
 export async function openConnection(
   config: McpServerDraft,
+  ownerId: string,
 ): Promise<{ connectionId: string; capabilities: McpCapabilities }> {
   if (connectionCount() >= MCP_LIMITS.maxConnections) {
     throw new McpApiError("TOO_MANY_CONNECTIONS", "동시에 연결할 수 있는 서버 수를 넘었습니다. 다른 연결을 해제하세요.");
@@ -126,6 +127,7 @@ export async function openConnection(
 
     const entry: McpEntry = {
       id: crypto.randomUUID(),
+      ownerId,
       name: config.name,
       client,
       secrets,

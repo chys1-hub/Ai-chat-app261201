@@ -45,13 +45,13 @@ function cleanSchema(schema: unknown): unknown {
  * 요청한 연결들의 도구를 모델용 함수 선언으로 바꾼다.
  * 파괴적 작업으로 표시된 도구(destructiveHint)는 사람 확인 없이 실행되지 않도록 제외한다.
  */
-export function collectTools(connectionIds: string[]): ToolSet {
+export function collectTools(connectionIds: string[], ownerId: string): ToolSet {
   const declarations: FunctionDeclaration[] = [];
   const byName = new Map<string, ToolTarget>();
   let missing = 0;
 
   for (const id of connectionIds) {
-    const entry = getConnection(id);
+    const entry = getConnection(id, ownerId);
     if (!entry) {
       missing++;
       continue;

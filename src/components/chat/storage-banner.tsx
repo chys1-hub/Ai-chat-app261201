@@ -7,10 +7,7 @@ export function StorageBanner() {
       className="flex items-center gap-2 border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground"
     >
       <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-      <p>
-        대화 기록은 이 브라우저(localStorage)에 저장됩니다. 공용·공유 PC에서는 민감한 정보를
-        입력하지 마세요.
-      </p>
+      <p>대화는 내 계정에 저장됩니다. 공용·공유 PC에서는 사용 후 로그아웃하세요.</p>
     </div>
   );
 }

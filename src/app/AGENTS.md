@@ -6,7 +6,8 @@
 
 ## Tech Stack & Constraints
 
-- 기본은 Server Component. `use client`는 입력, 스트림 구독, `AbortController`, localStorage 접근에만 붙인다.
+- 기본은 Server Component. `use client`는 입력, 스트림 구독, `AbortController`, 브라우저 API 접근에만 붙인다.
+- 보호 페이지(`/`, `/inspector`)는 서버에서 `getCurrentUser()`로 확인하고 없으면 `/login`으로 보낸다.
 - 전역 스타일은 `globals.css` (Tailwind 4, `shadcn/tailwind.css`). 별도 `tailwind.config`는 없다.
 - 폰트는 `layout.tsx`의 `next/font` Geist 변수를 유지한다.
 - 전역 상태 라이브러리를 추가하지 않는다.
@@ -15,7 +16,7 @@
 
 - 스트림 소비는 같은 출처의 `/api/chat/stream`만. 브라우저에서 Gemini 또는 MCP URL을 열지 않는다.
 - 화면은 세 구역으로 나눈다. 헤더(모델, MCP 서버), 타임라인(유저 버블, AI 버블, MCP 결과 카드), 컴포저(텍스트, 전송). `/` 입력은 프롬프트 힌트다.
-- localStorage 키는 `src/lib` 한 모듈에 모은다. 컴포넌트 안에 키 문자열을 흩뿌리지 않는다. 저장 값은 MCP 메타(시크릿 제외), 세션 목록(최대 50), 마지막 세션 id.
+- 채팅방·MCP 메타는 같은 출처 `/api/rooms*`, `/api/mcp-servers`로 읽고 쓴다(`src/lib/chat/rooms-api.ts`). localStorage 키는 `src/lib/storage.ts` 한 모듈에만 둔다(마지막 방 id, 예전 기록 읽기).
 - 파일이 500라인에 가까우면 타임라인, 컴포저, MCP 카드로 쪼갠다.
 - 로딩은 스트림 대기와 도구 호출 대기를 구분한다. abort는 오류 메시지로 바꾸지 않는다. 실패에는 문구와 재시도를 둔다.
 
