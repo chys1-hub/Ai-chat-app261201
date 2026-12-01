@@ -26,7 +26,7 @@ function Block({ block }: { block: McpContentBlock }) {
         <img
           src={`data:${block.mimeType};base64,${block.data}`}
           alt="도구 결과 이미지"
-          className="max-h-60 max-w-full rounded-md border"
+          className="max-h-96 max-w-full rounded-md border"
         />
       ) : null;
     case "audio":
@@ -51,6 +51,8 @@ export function ToolCallCard({ call }: { call: ToolCallRecord }) {
   const running = call.status === "running";
   const failed = call.status === "error";
   const hasArgs = Object.keys(call.args).length > 0;
+  // 이미지·오디오 결과는 펼친 채로 보여 준다(접혀 있으면 생성 결과가 안 보인다).
+  const hasMedia = call.content?.some((b) => b.type === "image" || b.type === "audio") ?? false;
 
   return (
     <div
@@ -105,7 +107,7 @@ export function ToolCallCard({ call }: { call: ToolCallRecord }) {
       {call.error && <p className="text-xs text-destructive">{call.error}</p>}
 
       {(call.content?.length ?? 0) > 0 && (
-        <details className="text-xs" open={failed}>
+        <details className="text-xs" open={failed || hasMedia}>
           <summary className="cursor-pointer text-muted-foreground">결과</summary>
           <div className="mt-1 flex flex-col gap-1.5">
             {call.content!.map((b, i) => (

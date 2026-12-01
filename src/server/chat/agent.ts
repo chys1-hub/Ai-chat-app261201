@@ -3,6 +3,7 @@ import "server-only";
 import type { Content, FunctionCall, Part } from "@google/genai";
 
 import type { ChatRequestBody, ChatStreamEvent } from "@/lib/chat/types";
+import { isMediaTool, MEDIA_DECLARATIONS, MEDIA_SERVER_NAME, runMediaTool } from "@/server/chat/media-tools";
 import { collectTools, runTool } from "@/server/chat/mcp-tools";
 import { startGeminiStream, toContents } from "@/server/llm/gemini";
 
@@ -26,9 +27,11 @@ export async function* runChatTurn({ apiKey, body, signal }: Options): AsyncGene
     console.warn(`[chat] ${tools.missing} MCP connection(s) not found; continuing without them`);
   }
   const contents: Content[] = toContents(body.messages);
+  // 내장 미디어 도구(이미지·음성)는 MCP 연결과 무관하게 항상 제공한다.
+  const declarations = [...MEDIA_DECLARATIONS, ...tools.declarations];
 
   for (let round = 0; ; round++) {
-    const stream = await startGeminiStream(apiKey, contents, tools.declarations, signal);
+    const stream = await startGeminiStream(apiKey, contents, declarations, signal);
 
     // 다음 요청에 모델 응답을 그대로(thought signature 포함) 돌려줘야 하므로 parts를 모은다.
     const modelParts: Part[] = [];
@@ -56,6 +59,17 @@ export async function* runChatTurn({ apiKey, body, signal }: Options): AsyncGene
       const target = tools.byName.get(name);
       const args = (call.args ?? {}) as Record<string, unknown>;
       const id = call.id ?? crypto.randomUUID();
+
+      if (isMediaTool(name)) {
+        yield { type: "tool_call", call: { id, server: MEDIA_SERVER_NAME, name, args } };
+        const start = performance.now();
+        const run = await runMediaTool(name, args, signal);
+        const durationMs = Math.round(performance.now() - start);
+        console.info(`[chat] media ${name} ${run.ok ? "ok" : "error"} ${durationMs}ms`);
+        yield { type: "tool_result", id, ok: run.ok, content: run.content, error: run.error, durationMs };
+        responses.push({ functionResponse: { id: call.id, name, response: run.forModel } });
+        continue;
+      }
 
       yield {
         type: "tool_call",
